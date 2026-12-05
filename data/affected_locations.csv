@@ -1,0 +1,4 @@
+location_id,location_name,district,state,pincode,population,affected_population,damage_level
+LOC001,Patna Riverfront Ward (Sample),Patna,Bihar,800001,45000,12500,Severe
+LOC002,Puri Sea Beach Zone (Sample),Puri,Odisha,752001,32000,8400,High
+LOC003,Shimla Ridge Sector (Sample),Shimla,Himachal Pradesh,171001,15000,950,Moderate

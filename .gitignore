@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment & OS
+.env
+.DS_Store
+Thumbs.db
+
+# Atomic CSV temp files (never commit leftover temp files)
+data/.tmp_*.csv

@@ -1,0 +1,4 @@
+team_id,team_name,team_leader,contact_number,specialisation,current_location,status
+RT001,NDRF Bravo Unit (Sample),Insp. Rajesh Verma,9876543210,Flood Rescue,"Patna, Bihar",Deployed
+RT002,Coastal Rapid Response (Sample),Capt. Meera Nair,9823456789,Cyclone Evacuation,"Puri, Odisha",Deployed
+RT003,Alpine Search Squad (Sample),Maj. Vikram Negi,9811223344,Mountain & Landslide,"Shimla, Himachal Pradesh",Available

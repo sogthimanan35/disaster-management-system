@@ -1,0 +1,5 @@
+resource_id,resource_name,category,available_quantity,minimum_stock,unit
+RES001,Drinking Water Bottles (Sample),Water,95500,10000,Litres
+RES002,Emergency Food Packets (Sample),Food,84000,9000,Packets
+RES003,First Aid Medical Kits (Sample),Medical,54500,5000,Kits
+RES004,Waterproof Relief Tents (Sample),Shelter,11625,1200,Tents

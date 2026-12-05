@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory &amp; Restock - Disaster Management System{% endblock %}
+{% block page_heading %}Resource Inventory &amp; Restock{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-4">
+        <div class="card card-soft p-3 h-100">
+            <div class="text-muted small fw-semibold">Total Inventory Items</div>
+            <div class="stat-value mt-1">{{ resources | length }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-4">
+        <div class="card card-soft p-3 h-100">
+            <div class="text-muted small fw-semibold">Items Needing Restock</div>
+            <div class="stat-value {% if low_stock_count > 0 %}text-danger{% else %}text-success{% endif %} mt-1">
+                {{ low_stock_count }}
+            </div>
+            <div class="small text-muted mt-1">Available &le; minimum stock threshold</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-soft p-3 h-100 d-flex justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold">Default Auto-Stock</div>
+                <div class="small mt-1">
+                    Water: 100,000 L &middot; Food: 90,000 &middot; Medical: 56,000 &middot; Tents: 12,000
+                </div>
+            </div>
+            {% if refill_needed_count > 0 %}
+            <form method="POST" action="{{ url_for('refill_all_resources') }}" class="mt-2">
+                <button type="submit" class="btn btn-warning btn-sm w-100 fw-semibold">
+                    One-Click Refill All ({{ refill_needed_count }} below default)
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Add or Edit Resource -->
+    <div class="col-lg-4">
+        <div class="card card-soft p-3">
+            {% if edit_resource %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0">Edit Resource ({{ edit_resource.resource_id }})</h2>
+                    <a href="{{ url_for('resources') }}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                </div>
+                <form method="POST"
+                      action="{{ url_for('edit_resource', resource_id=edit_resource.resource_id) }}"
+                      class="needs-validation" novalidate>
+            {% else %}
+                <h2 class="h6 fw-bold mb-3">Add Inventory Item</h2>
+                <form method="POST" action="{{ url_for('add_resource') }}" class="needs-validation" novalidate>
+                    <div class="mb-2">
+                        <label for="resource_id" class="form-label small fw-semibold">Resource ID</label>
+                        <input type="text" class="form-control form-control-sm" id="resource_id" name="resource_id"
+                               value="{{ next_resource_id }}" pattern="[A-Za-z0-9_-]{2,20}" required>
+                        <div class="invalid-feedback">Enter a unique ID (e.g. RES005).</div>
+                    </div>
+            {% endif %}
+
+                <div class="mb-2">
+                    <label for="resource_name" class="form-label small fw-semibold">Resource Name</label>
+                    <input type="text" class="form-control form-control-sm" id="resource_name" name="resource_name"
+                           value="{{ edit_resource.resource_name if edit_resource else '' }}" required>
+                    <div class="invalid-feedback">Resource name is required.</div>
+                </div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label for="category" class="form-label small fw-semibold">Category</label>
+                        <select class="form-select form-select-sm" id="category" name="category" required>
+                            {% for cat in categories %}
+                                <option value="{{ cat }}"
+                                    {% if edit_resource and edit_resource.category == cat %}selected{% endif %}>
+                                    {{ cat }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label for="unit" class="form-label small fw-semibold">Unit</label>
+                        <input type="text" class="form-control form-control-sm" id="unit" name="unit"
+                               placeholder="Litres, Packets, Kits, Tents"
+                               value="{{ edit_resource.unit if edit_resource else '' }}" required>
+                        <div class="invalid-feedback">Unit is required.</div>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label for="available_quantity" class="form-label small fw-semibold">Available Stock</label>
+                        <input type="number" min="0" class="form-control form-control-sm" id="available_quantity"
+                               name="available_quantity"
+                               value="{{ edit_resource.available_quantity if edit_resource else '0' }}" required>
+                    </div>
+                    <div class="col-6">
+                        <label for="minimum_stock" class="form-label small fw-semibold">Minimum Stock</label>
+                        <input type="number" min="0" class="form-control form-control-sm" id="minimum_stock"
+                               name="minimum_stock"
+                               value="{{ edit_resource.minimum_stock if edit_resource else '100' }}" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">
+                    {% if edit_resource %}Save Changes{% else %}Add Inventory Item{% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Column: Search, Filter & Restock Table -->
+    <div class="col-lg-8">
+        <div class="card card-soft p-3">
+            <form method="GET" action="{{ url_for('resources') }}" class="row g-2 align-items-end mb-3">
+                <div class="col-md-4">
+                    <label for="q" class="form-label small fw-semibold">Search</label>
+                    <input type="text" class="form-control form-control-sm" id="q" name="q"
+                           placeholder="ID, name, category..." value="{{ keyword }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="filter_category" class="form-label small fw-semibold">Category</label>
+                    <select class="form-select form-select-sm" id="filter_category" name="category">
+                        <option value="">All</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="filter_stock" class="form-label small fw-semibold">Stock Status</label>
+                    <select class="form-select form-select-sm" id="filter_stock" name="stock">
+                        <option value="">All Items</option>
+                        <option value="low" {% if stock_filter == 'low' %}selected{% endif %}>Restock Needed Only</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-dark btn-sm w-100">Apply</button>
+                    <a href="{{ url_for('resources') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                </div>
+            </form>
+
+            <div class="table-responsive bg-white rounded border">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Resource &amp; Category</th>
+                            <th>Available</th>
+                            <th>Min Stock</th>
+                            <th>Status</th>
+                            <th>Quick Restock</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in resources %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.resource_id }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ item.resource_name }}</div>
+                                <div class="small text-muted">{{ item.category }}</div>
+                            </td>
+                            <td class="fw-semibold">{{ item.available_quantity }} {{ item.unit }}</td>
+                            <td class="small">{{ item.minimum_stock }} {{ item.unit }}</td>
+                            <td>
+                                {% if item.available_quantity == '0' %}
+                                    <span class="badge badge-priority priority-critical">Out of Stock</span>
+                                {% elif item.is_low_stock %}
+                                    <span class="badge badge-priority priority-high">Restock Needed</span>
+                                {% else %}
+                                    <span class="badge badge-priority priority-low">In Stock</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1 align-items-center">
+                                    {% if item.needs_refill %}
+                                    <form method="POST"
+                                          action="{{ url_for('refill_single_resource', resource_id=item.resource_id) }}">
+                                        <button type="submit" class="btn btn-warning btn-sm fw-semibold text-nowrap">
+                                            Refill ({{ item.default_target }})
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    <form method="POST"
+                                          action="{{ url_for('restock_inventory', resource_id=item.resource_id) }}"
+                                          class="d-flex gap-1 align-items-center">
+                                        <input type="number" min="1" name="add_quantity"
+                                               class="form-control form-control-sm"
+                                               style="width: 80px;"
+                                               value="{{ item.restock_suggested if item.restock_suggested > 0 else 100 }}"
+                                               required>
+                                        <button type="submit" class="btn btn-success btn-sm text-nowrap">+ Add</button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ url_for('edit_resource', resource_id=item.resource_id) }}"
+                                   class="btn btn-outline-primary btn-sm">Edit</a>
+                                <form method="POST"
+                                      action="{{ url_for('delete_resource', resource_id=item.resource_id) }}"
+                                      class="d-inline delete-confirm-form"
+                                      data-record-name="{{ item.resource_id }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                No inventory items found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

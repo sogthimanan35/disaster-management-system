@@ -1,0 +1,6 @@
+request_id,report_id,description,severity,priority_score,status,request_date
+ER001,DR001,"2000 Litres drinking water, 500 food
+packets, 2 medical teams",Critical,2490,Fulfilled,2026-12-05
+ER002,DR001,Fullfill,Critical,2490,Fulfilled,2026-12-05
+ER003,DR001,dd,Critical,2490,Pending,2026-12-05
+ER004,DR006,jnun,Critical,4600,Fulfilled,2026-12-05

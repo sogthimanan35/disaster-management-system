@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Disaster Management System{% endblock %}
+{% block page_heading %}Operations Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-soft p-3 h-100">
+            <div class="text-muted small fw-semibold">Total Disaster Reports</div>
+            <div class="stat-value mt-1">{{ stats.total_disasters }}</div>
+            <div class="small text-muted mt-1">{{ stats.active_disasters }} currently active</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-soft p-3 h-100">
+            <div class="text-muted small fw-semibold">Critical Emergencies</div>
+            <div class="stat-value text-danger mt-1">{{ stats.critical_disasters }}</div>
+            <div class="small text-muted mt-1">Immediate response required</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-soft p-3 h-100">
+            <div class="text-muted small fw-semibold">Total Affected People</div>
+            <div class="stat-value mt-1">{{ stats.total_affected }}</div>
+            <div class="small text-muted mt-1">{{ stats.total_injured }} injured reported</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-soft p-3 h-100">
+            <div class="text-muted small fw-semibold">Open Requirements &amp; Teams</div>
+            <div class="stat-value mt-1">{{ stats.pending_requests }} / {{ stats.available_teams }}</div>
+            <div class="small text-muted mt-1">{{ stats.total_resources }} resource items &middot; {{ stats.total_teams }} teams</div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-soft p-3">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="h6 fw-bold mb-0">Recent Disaster Reports</h2>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('resources') }}" class="btn btn-outline-success btn-sm">
+                Inventory &amp; Restock
+            </a>
+            <a href="{{ url_for('emergency_requests') }}" class="btn btn-outline-primary btn-sm">
+                Disaster Requirements
+            </a>
+            <a href="{{ url_for('disasters') }}" class="btn btn-primary btn-sm">
+                Manage Disaster Reports
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive bg-white rounded border">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Disaster Name</th>
+                    <th>Type</th>
+                    <th>Location</th>
+                    <th>Severity</th>
+                    <th>Affected</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th class="text-end">Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in recent_disasters %}
+                <tr>
+                    <td class="fw-semibold">{{ report.report_id }}</td>
+                    <td>
+                        <a href="{{ url_for('view_disaster', report_id=report.report_id) }}"
+                           class="fw-semibold text-decoration-none">
+                            {{ report.disaster_name }}
+                        </a>
+                    </td>
+                    <td>{{ report.disaster_type }}</td>
+                    <td>{{ report.location }}</td>
+                    <td>
+                        <span class="badge badge-priority priority-{{ report.severity | lower }}">
+                            {{ report.severity }}
+                        </span>
+                    </td>
+                    <td>{{ report.affected_people }}</td>
+                    <td>{{ report.status }}</td>
+                    <td>{{ report.date }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('view_disaster', report_id=report.report_id) }}"
+                           class="btn btn-outline-secondary btn-sm">View</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-4">
+                        No disaster reports recorded yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+contact_id,name,department,contact_number,email,location
+EC001,State Disaster Control Room (Sample),NDMA / SDMA,1070,control@sdma-demo.org,"Patna, Bihar"
+EC002,District Medical Emergency (Sample),Health Services,108,medical@puri-demo.org,"Puri, Odisha"
+EC003,Fire & Rescue Command (Sample),Fire Services,101,fire@shimla-demo.org,"Shimla, Himachal Pradesh"

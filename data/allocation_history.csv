@@ -1,0 +1,13 @@
+history_id,allocation_id,resource_name,location,quantity,date
+AH001,AL001,Drinking Water Bottles (Sample),"Patna, Bihar",37500,2026-12-05
+AH002,AL002,Emergency Food Packets (Sample),"Patna, Bihar",50000,2026-12-05
+AH003,AL003,First Aid Medical Kits (Sample),"Patna, Bihar",12500,2026-12-05
+AH004,AL004,Waterproof Relief Tents (Sample),"Patna, Bihar",3125,2026-12-05
+AH005,AL005,Drinking Water Bottles (Sample),"Patna, Bihar",37500,2026-12-05
+AH006,AL006,Emergency Food Packets (Sample),"Patna, Bihar",50000,2026-12-05
+AH007,AL007,First Aid Medical Kits (Sample),"Patna, Bihar",12500,2026-12-05
+AH008,AL008,Waterproof Relief Tents (Sample),"Patna, Bihar",3125,2026-12-05
+AH009,AL009,Drinking Water Bottles (Sample),Mubai,4500,2026-12-05
+AH010,AL010,Emergency Food Packets (Sample),Mubai,6000,2026-12-05
+AH011,AL011,First Aid Medical Kits (Sample),Mubai,1500,2026-12-05
+AH012,AL012,Waterproof Relief Tents (Sample),Mubai,375,2026-12-05

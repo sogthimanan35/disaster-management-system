@@ -1,0 +1,7 @@
+report_id,disaster_name,disaster_type,location,severity,affected_people,injured_people,missing_people,status,date
+DR001,Kosi Basin Monsoon Flood (Sample),Flood,"Patna, Bihar",Critical,12500,320,45,Active,2026-08-14
+DR002,Coastal Bay Cyclone Alert (Sample),Cyclone,"Puri, Odisha",High,8400,115,12,Active,2026-09-03
+DR003,Hillside Highway Landslide (Sample),Landslide,"Shimla, Himachal Pradesh",Medium,950,28,3,Contained,2026-07-22
+DR004,Industrial Warehouse Fire (Sample),Fire,"Pune, Maharashtra",Low,180,9,0,Resolved,2026-06-11
+DR005,Kaubai Flood,Flood,Jalgaon,Critical,124,2,15,Active,2026-12-05
+DR006,Ffff,Flood,Mubai,Critical,1500,800,385,Active,2026-12-05

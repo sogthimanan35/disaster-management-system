@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}{{ report.report_id }} - {{ report.disaster_name }}{% endblock %}
+{% block page_heading %}Disaster Report Details{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <a href="{{ url_for('disasters') }}" class="btn btn-outline-secondary btn-sm">
+            &larr; Back to Disaster Reports
+        </a>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('emergency_requests', report_id=report.report_id) }}"
+           class="btn btn-success btn-sm">
+            Add Requirement
+        </a>
+        <a href="{{ url_for('edit_disaster', report_id=report.report_id) }}"
+           class="btn btn-primary btn-sm">
+            Edit Report
+        </a>
+        <form method="POST"
+              action="{{ url_for('delete_disaster', report_id=report.report_id) }}"
+              class="d-inline delete-confirm-form"
+              data-record-name="{{ report.report_id }}">
+            <button type="submit" class="btn btn-danger btn-sm">Delete Report</button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Main Report Details -->
+    <div class="col-lg-8">
+        <div class="card card-soft p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <span class="badge text-bg-dark mb-1">{{ report.report_id }}</span>
+                    <h2 class="h4 fw-bold mb-1">{{ report.disaster_name }}</h2>
+                    <div class="text-muted">{{ report.location }}</div>
+                </div>
+                <div class="text-end">
+                    <span class="badge badge-priority priority-{{ report.severity | lower }} fs-6">
+                        {{ report.severity }} Severity
+                    </span>
+                    <div class="small text-muted mt-1">Status: <strong>{{ report.status }}</strong></div>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-1">
+                <div class="col-sm-4">
+                    <div class="bg-white rounded border p-3 h-100">
+                        <div class="small text-muted">Disaster Type</div>
+                        <div class="fw-semibold fs-5">{{ report.disaster_type }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="bg-white rounded border p-3 h-100">
+                        <div class="small text-muted">Reported Date</div>
+                        <div class="fw-semibold fs-5">{{ report.date }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="bg-white rounded border p-3 h-100">
+                        <div class="small text-muted">Current Status</div>
+                        <div class="fw-semibold fs-5">{{ report.status }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="h6 fw-bold mt-4 mb-2">Casualty &amp; Impact Summary</h3>
+            <div class="row g-3">
+                <div class="col-sm-4">
+                    <div class="bg-white rounded border p-3 text-center">
+                        <div class="small text-muted">Affected People</div>
+                        <div class="stat-value text-primary">{{ report.affected_people }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="bg-white rounded border p-3 text-center">
+                        <div class="small text-muted">Injured People</div>
+                        <div class="stat-value text-warning">{{ report.injured_people }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="bg-white rounded border p-3 text-center">
+                        <div class="small text-muted">Missing People</div>
+                        <div class="stat-value text-danger">{{ report.missing_people }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Linked Disaster Requirements -->
+        <div class="card card-soft p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h3 class="h6 fw-bold mb-0">Logged Requirements for {{ report.report_id }}</h3>
+                    <small class="text-muted">Ordered by priority score using <code>heapq</code></small>
+                </div>
+                <a href="{{ url_for('emergency_requests', report_id=report.report_id) }}"
+                   class="btn btn-outline-success btn-sm">
+                    + Log New Requirement
+                </a>
+            </div>
+
+            <div class="table-responsive bg-white rounded border">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Req ID</th>
+                            <th>Requirement</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in linked_requests %}
+                        <tr>
+                            <td class="fw-semibold">{{ req.request_id }}</td>
+                            <td class="small">{{ req.description }}</td>
+                            <td>
+                                <span class="badge badge-priority priority-{{ req.priority_level | lower }}">
+                                    {{ req.priority_level }} ({{ req.priority_score }})
+                                </span>
+                            </td>
+                            <td>{{ req.status }}</td>
+                            <td class="small">{{ req.request_date }}</td>
+                            <td class="text-end">
+                                {% if req.status != 'Fulfilled' %}
+                                <form method="POST"
+                                      action="{{ url_for('fulfill_emergency_request', request_id=req.request_id) }}"
+                                      class="d-inline">
+                                    <button type="submit" class="btn btn-success btn-sm">Auto-Fulfill</button>
+                                </form>
+                                {% else %}
+                                <span class="text-success small fw-semibold">Fulfilled</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">
+                                No requirements logged for this disaster yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Estimated Needs & Nearby Rescue Teams -->
+    <div class="col-lg-4">
+        <div class="card card-soft p-3 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <h3 class="h6 fw-bold mb-0">Estimated Daily Relief Needs</h3>
+                <div class="d-flex gap-1">
+                    <form method="POST" action="{{ url_for('refill_all_resources') }}">
+                        <input type="hidden" name="next" value="{{ url_for('view_disaster', report_id=report.report_id) }}">
+                        <button type="submit" class="btn btn-warning btn-sm fw-semibold">Refill Stock</button>
+                    </form>
+                    <a href="{{ url_for('resources') }}" class="btn btn-outline-success btn-sm">Inventory</a>
+                </div>
+            </div>
+            <div class="small text-muted mb-2">
+                Per day: 3 L water, 4 food packets, 1 medical kit per member, 1 tent per 4 members
+            </div>
+            <ul class="list-group list-group-flush small rounded border">
+                {% for row in stock_comparison %}
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <span>{{ row.label }}</span>
+                        <strong>{{ row.required }} {{ row.unit }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted mt-1">
+                        <span>In Inventory: {{ row.available }} {{ row.unit }}</span>
+                        {% if row.shortage > 0 %}
+                            <span class="text-danger fw-semibold">Restock {{ row.shortage }} {{ row.unit }}</span>
+                        {% else %}
+                            <span class="text-success fw-semibold">Stock OK</span>
+                        {% endif %}
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card card-soft p-3">
+            <h3 class="h6 fw-bold mb-2">Rescue Teams in Location</h3>
+            {% if nearby_teams %}
+                <ul class="list-group list-group-flush small rounded border">
+                    {% for team in nearby_teams %}
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ team.team_name }}</strong>
+                            <span class="badge text-bg-secondary">{{ team.status }}</span>
+                        </div>
+                        <div class="text-muted">{{ team.specialisation }} &middot; {{ team.team_leader }}</div>
+                        <div class="text-muted">Contact: {{ team.contact_number }}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="small text-muted mb-0">
+                    No rescue teams currently listed at {{ report.location }}.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

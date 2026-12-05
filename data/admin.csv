@@ -1,0 +1,2 @@
+username,password_hash
+admin,scrypt:32768:8:1$Q4iVfwqJaYa4OVpZ$c44dd91e650b42be13bcf4ab6d166e66d7e65a5e87ad60e85ff018f9823749943287f360589807c5a09bca0614e6ecb7ae51e48fe36c90c0eb87d7c8c0c62e5a

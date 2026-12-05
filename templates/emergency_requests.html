@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Disaster Requirements - Disaster Management System{% endblock %}
+{% block page_heading %}Disaster Requirements &amp; Priority Queue{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Left Column: Add Requirement Form + Estimated Needs -->
+    <div class="col-lg-4">
+        <div class="card card-soft p-3 mb-3">
+            <h2 class="h6 fw-bold mb-3">Add Requirement for Disaster</h2>
+
+            {% if disasters %}
+            <form method="POST" action="{{ url_for('add_emergency_request') }}" class="needs-validation" novalidate>
+                <div class="mb-2">
+                    <label for="request_id" class="form-label small fw-semibold">Request ID</label>
+                    <input type="text" class="form-control form-control-sm" id="request_id" name="request_id"
+                           value="{{ next_request_id }}" pattern="[A-Za-z0-9_-]{2,20}" required>
+                    <div class="invalid-feedback">Enter a unique Request ID (e.g. ER001).</div>
+                </div>
+
+                <div class="mb-2">
+                    <label for="report_id" class="form-label small fw-semibold">Disaster Report</label>
+                    <select class="form-select form-select-sm" id="report_id" name="report_id" required>
+                        {% for d in disasters %}
+                            <option value="{{ d.report_id }}"
+                                {% if d.report_id == selected_report_id %}selected{% endif %}>
+                                {{ d.report_id }} - {{ d.disaster_name }} ({{ d.location }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-2">
+                    <label for="resource_id" class="form-label small fw-semibold">Auto-Fulfill Resource</label>
+                    <select class="form-select form-select-sm" id="resource_id" name="resource_id">
+                        <option value="">Full Daily Relief Package (Water, Food, Medical, Tents)</option>
+                        {% for res in resources_list %}
+                            <option value="{{ res.resource_id }}">
+                                {{ res.resource_id }} - {{ res.resource_name }} (Stock: {{ res.available_quantity }} {{ res.unit }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-2 d-none" id="specificQtyGroup">
+                    <label for="quantity" class="form-label small fw-semibold">Requested Quantity</label>
+                    <input type="number" min="1" class="form-control form-control-sm" id="quantity" name="quantity"
+                           placeholder="Enter quantity needed from selected resource">
+                </div>
+
+                <div class="mb-2">
+                    <label for="description" class="form-label small fw-semibold">Requirement Details</label>
+                    <textarea class="form-control form-control-sm" id="description" name="description" rows="2"
+                              placeholder="e.g. Daily relief package or specific supplies needed"
+                              required></textarea>
+                    <div class="invalid-feedback">Please describe the requirement for this disaster.</div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label for="severity" class="form-label small fw-semibold">Urgency / Severity</label>
+                        <select class="form-select form-select-sm" id="severity" name="severity" required>
+                            {% for sev in severities %}
+                                <option value="{{ sev }}"
+                                    {% if selected_disaster and selected_disaster.severity == sev %}selected{% endif %}>
+                                    {{ sev }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label for="request_date" class="form-label small fw-semibold">Request Date</label>
+                        <input type="date" class="form-control form-control-sm" id="request_date"
+                               name="request_date" value="{{ today }}" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">
+                    Submit &amp; Auto-Fulfill Requirement
+                </button>
+            </form>
+            {% else %}
+                <p class="small text-muted mb-2">
+                    Add a disaster report first before logging requirements.
+                </p>
+                <a href="{{ url_for('disasters') }}" class="btn btn-primary btn-sm w-100">
+                    Go to Disaster Reports
+                </a>
+            {% endif %}
+        </div>
+
+        {% if selected_disaster and requirement_estimate %}
+        <div class="card card-soft p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <h3 class="h6 fw-bold mb-0">Estimated Daily Needs</h3>
+                <div class="d-flex gap-1">
+                    <form method="POST" action="{{ url_for('refill_all_resources') }}">
+                        <input type="hidden" name="next" value="{{ url_for('emergency_requests', report_id=selected_report_id) }}">
+                        <button type="submit" class="btn btn-warning btn-sm fw-semibold">Refill Stock</button>
+                    </form>
+                    <a href="{{ url_for('resources') }}" class="btn btn-outline-success btn-sm">Inventory</a>
+                </div>
+            </div>
+            <div class="small text-muted mb-2">
+                {{ selected_disaster.report_id }} ({{ selected_disaster.affected_people }} members) &middot;
+                3 L water, 4 food, 1 medical kit/member, 1 tent/4 members
+            </div>
+            <ul class="list-group list-group-flush small rounded border">
+                {% for row in stock_comparison %}
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <span>{{ row.label }}</span>
+                        <strong>{{ row.required }} {{ row.unit }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted mt-1">
+                        <span>Stock: {{ row.available }} {{ row.unit }}</span>
+                        {% if row.shortage > 0 %}
+                            <span class="text-danger fw-semibold">Need +{{ row.shortage }}</span>
+                        {% else %}
+                            <span class="text-success fw-semibold">Stock OK</span>
+                        {% endif %}
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Search, Filter & Priority Queue Table -->
+    <div class="col-lg-8">
+        <div class="card card-soft p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h6 fw-bold mb-0">Prioritised Disaster Requirements (heapq)</h2>
+                <small class="text-muted">Saved in <code>data/emergency_requests.csv</code></small>
+            </div>
+
+            <form method="GET" action="{{ url_for('emergency_requests') }}" class="row g-2 align-items-end mb-3">
+                <div class="col-md-4">
+                    <label for="q" class="form-label small fw-semibold">Search</label>
+                    <input type="text" class="form-control form-control-sm" id="q" name="q"
+                           placeholder="Request ID, Report ID, details..." value="{{ keyword }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="filter_severity" class="form-label small fw-semibold">Severity</label>
+                    <select class="form-select form-select-sm" id="filter_severity" name="severity">
+                        <option value="">All</option>
+                        {% for sev in severities %}
+                            <option value="{{ sev }}" {% if severity_filter == sev %}selected{% endif %}>{{ sev }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="filter_status" class="form-label small fw-semibold">Status</label>
+                    <select class="form-select form-select-sm" id="filter_status" name="status">
+                        <option value="">All</option>
+                        {% for st in request_statuses %}
+                            <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-dark btn-sm w-100">Apply</button>
+                    <a href="{{ url_for('emergency_requests') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                </div>
+            </form>
+
+            <div class="table-responsive bg-white rounded border">
+                <table class="table table-hover table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Req ID</th>
+                            <th>Disaster</th>
+                            <th>Requirement</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests_list %}
+                        <tr>
+                            <td class="fw-semibold">{{ req.request_id }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ req.report_id }}</div>
+                                <div class="small text-muted">{{ req.disaster_name }}</div>
+                            </td>
+                            <td class="small">{{ req.description }}</td>
+                            <td>
+                                <span class="badge badge-priority priority-{{ req.priority_level | lower }}">
+                                    {{ req.priority_level }} ({{ req.priority_score }})
+                                </span>
+                            </td>
+                            <td>
+                                <form method="POST"
+                                      action="{{ url_for('update_emergency_request_status', request_id=req.request_id) }}"
+                                      class="d-flex gap-1 align-items-center">
+                                    <select name="status" class="form-select form-select-sm" style="min-width: 115px;">
+                                        {% for st in request_statuses %}
+                                            <option value="{{ st }}" {% if req.status == st %}selected{% endif %}>{{ st }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">Save</button>
+                                </form>
+                            </td>
+                            <td class="small">{{ req.request_date }}</td>
+                            <td class="text-end text-nowrap">
+                                {% if req.status != 'Fulfilled' %}
+                                <form method="POST"
+                                      action="{{ url_for('fulfill_emergency_request', request_id=req.request_id) }}"
+                                      class="d-inline">
+                                    <button type="submit" class="btn btn-success btn-sm">Auto-Fulfill</button>
+                                </form>
+                                {% endif %}
+                                <form method="POST"
+                                      action="{{ url_for('delete_emergency_request', request_id=req.request_id) }}"
+                                      class="d-inline delete-confirm-form"
+                                      data-record-name="{{ req.request_id }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                No disaster requirements logged yet. Use the form on the left to add one.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
