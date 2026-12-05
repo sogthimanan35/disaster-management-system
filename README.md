@@ -2,6 +2,13 @@
 
 A Flask web application using **CSV files** (`data/*.csv`) for permanent storage, Bootstrap 5 for the UI, `heapq` for emergency priority queueing, and Pandas/NumPy for calculations.
 
+## Live Website
+
+**Open Live App:** [Dashboard - Disaster Management System](https://web-production-9ccc0d8a.up.railway.app/)
+
+- **Demo Username:** `admin`
+- **Demo Password:** `admin123`
+
 ---
 
 ## Run Locally
